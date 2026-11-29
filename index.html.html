@@ -1,0 +1,1095 @@
+<!DOCTYPE html>
+<html lang="zh-TW" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>硬體工程師 Hardware Engineer | 科技職涯與系統架構導覽</title>
+    <!-- 引入 Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- 引入 Google Fonts: Noto Sans TC 與 JetBrains Mono -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700&family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet">
+    
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['"Noto Sans TC"', 'sans-serif'],
+                        mono: ['"JetBrains Mono"', 'monospace'],
+                    },
+                    colors: {
+                        cyber: {
+                            bg: '#070B14',
+                            card: 'rgba(13, 22, 42, 0.72)',
+                            cyan: '#00F0FF',
+                            blue: '#3B82F6',
+                            emerald: '#10B981',
+                            amber: '#F59E0B',
+                            border: 'rgba(0, 240, 255, 0.25)'
+                        }
+                    },
+                    animation: {
+                        'pulse-slow': 'pulse 4s cubic-bezier(0.4, 0, 0.6, 1) infinite',
+                        'float': 'float 6s ease-in-out infinite',
+                    },
+                    keyframes: {
+                        float: {
+                            '0%, 100%': { transform: 'translateY(0px)' },
+                            '50%': { transform: 'translateY(-8px)' },
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        /* 全域背景與科技網格紋理 */
+        body {
+            background-color: #070B14;
+            color: #E2E8F0;
+            overflow-x: hidden;
+            background-image: 
+                radial-gradient(circle at 50% 35%, rgba(0, 240, 255, 0.08) 0%, transparent 55%),
+                linear-gradient(to right, rgba(0, 240, 255, 0.04) 1px, transparent 1px),
+                linear-gradient(to bottom, rgba(0, 240, 255, 0.04) 1px, transparent 1px);
+            background-size: 100% 100%, 40px 40px, 40px 40px;
+        }
+
+        /* 玻璃擬態科技卡片 */
+        .cyber-card {
+            background: rgba(13, 22, 42, 0.72);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid rgba(0, 240, 255, 0.22);
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.45), inset 0 0 20px rgba(0, 240, 255, 0.03);
+            transition: all 0.3s cubic-bezier(0.25, 0.8, 0.25, 1);
+        }
+
+        .cyber-card:hover {
+            border-color: rgba(0, 240, 255, 0.65);
+            box-shadow: 0 10px 36px rgba(0, 240, 255, 0.16), inset 0 0 24px rgba(0, 240, 255, 0.08);
+            transform: translateY(-3px);
+        }
+
+        /* 晶片發光特效 */
+        .chip-glow {
+            box-shadow: 
+                0 0 35px rgba(0, 240, 255, 0.35),
+                0 0 70px rgba(59, 130, 246, 0.2),
+                inset 0 0 25px rgba(0, 240, 255, 0.25);
+        }
+
+        /* PCB 訊號脈衝動畫 */
+        .pcb-trace-pulse {
+            stroke-dasharray: 14 140;
+            animation: traceFlow 3.2s linear infinite;
+        }
+        .pcb-trace-pulse-delay-1 { animation-delay: 0.8s; }
+        .pcb-trace-pulse-delay-2 { animation-delay: 1.6s; }
+        .pcb-trace-pulse-delay-3 { animation-delay: 2.4s; }
+
+        @keyframes traceFlow {
+            0% { stroke-dashoffset: 154; }
+            100% { stroke-dashoffset: 0; }
+        }
+
+        /* 視圖切換淡入動畫 */
+        .view-section {
+            display: none;
+            animation: fadeInScale 0.38s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        }
+        .view-section.active {
+            display: block;
+        }
+
+        @keyframes fadeInScale {
+            from {
+                opacity: 0;
+                transform: translateY(12px) scale(0.99);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0) scale(1);
+            }
+        }
+
+        /* 自訂捲軸 */
+        ::-webkit-scrollbar { width: 8px; }
+        ::-webkit-scrollbar-track { background: #070B14; }
+        ::-webkit-scrollbar-thumb { background: #1E293B; border-radius: 4px; border: 1px solid rgba(0,240,255,0.2); }
+        ::-webkit-scrollbar-thumb:hover { background: #00F0FF; }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col antialiased selection:bg-cyan-400 selection:text-slate-950">
+
+    <!-- 頂部導覽列 (Top Navigation Bar) -->
+    <header class="sticky top-0 z-50 bg-[#070B14]/85 backdrop-blur-md border-b border-cyan-500/20">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
+            <!-- Logo / 返回心智圖首頁 -->
+            <button onclick="navigateTo('home')" class="flex items-center space-x-3 group text-left focus:outline-none">
+                <div class="w-9 h-9 rounded-lg bg-cyan-500/10 border border-cyan-400/50 flex items-center justify-center group-hover:bg-cyan-400/20 group-hover:shadow-[0_0_15px_rgba(0,240,255,0.4)] transition-all">
+                    <!-- IC 晶片 SVG 圖示 -->
+                    <svg class="w-5 h-5 text-cyan-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <rect x="6" y="6" width="12" height="12" rx="2"></rect>
+                        <rect x="9" y="9" width="6" height="6" rx="1"></rect>
+                        <path d="M9 2v4M15 2v4M9 18v4M15 18v4M2 9h4M2 15h4M18 9h4M18 15h4"></path>
+                    </svg>
+                </div>
+                <div>
+                    <span class="font-bold text-base sm:text-lg tracking-wider text-white group-hover:text-cyan-300 transition-colors">HW_ARCHITECT</span>
+                    <span class="hidden sm:inline-block ml-2 text-xs font-mono text-cyan-400/80 bg-cyan-950/60 px-2 py-0.5 rounded border border-cyan-500/30">SYS.REV.2026</span>
+                </div>
+            </button>
+
+            <!-- 桌面版快速分頁切換按鈕 -->
+            <nav class="hidden md:flex items-center space-x-1.5">
+                <button onclick="navigateTo('home')" data-nav="home" class="nav-pill px-3 py-1.5 rounded-lg text-sm font-medium transition-all text-slate-300 hover:text-cyan-300 hover:bg-cyan-500/10">
+                    心智圖首頁
+                </button>
+                <button onclick="navigateTo('workflow')" data-nav="workflow" class="nav-pill px-3 py-1.5 rounded-lg text-sm font-medium transition-all text-slate-300 hover:text-cyan-300 hover:bg-cyan-500/10">
+                    <span class="font-mono text-xs text-cyan-400 mr-1">01</span>工作與流程
+                </button>
+                <button onclick="navigateTo('roles')" data-nav="roles" class="nav-pill px-3 py-1.5 rounded-lg text-sm font-medium transition-all text-slate-300 hover:text-cyan-300 hover:bg-cyan-500/10">
+                    <span class="font-mono text-xs text-cyan-400 mr-1">02</span>細分領域
+                </button>
+                <button onclick="navigateTo('skills')" data-nav="skills" class="nav-pill px-3 py-1.5 rounded-lg text-sm font-medium transition-all text-slate-300 hover:text-cyan-300 hover:bg-cyan-500/10">
+                    <span class="font-mono text-xs text-cyan-400 mr-1">03</span>核心能力工具
+                </button>
+                <button onclick="navigateTo('career')" data-nav="career" class="nav-pill px-3 py-1.5 rounded-lg text-sm font-medium transition-all text-slate-300 hover:text-cyan-300 hover:bg-cyan-500/10">
+                    <span class="font-mono text-xs text-cyan-400 mr-1">04</span>產業與職涯
+                </button>
+            </nav>
+
+            <!-- 手機版返回心智圖快捷鍵 -->
+            <button id="mobile-back-btn" onclick="navigateTo('home')" class="md:hidden hidden items-center space-x-1.5 px-3 py-1.5 rounded-lg bg-cyan-500/15 border border-cyan-400/40 text-cyan-300 text-xs font-medium">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18"></path></svg>
+                <span>心智圖</span>
+            </button>
+        </div>
+    </header>
+
+    <!-- 主內容區 -->
+    <main class="flex-grow flex flex-col">
+
+        <!-- =====================================================================
+             VIEW 1: 首頁互動心智圖 (HOME / MIND MAP)
+             ===================================================================== -->
+        <section id="view-home" class="view-section active flex-grow flex flex-col justify-center items-center py-8 px-4 sm:px-6 relative overflow-hidden">
+            
+            <!-- 頂部提示標籤 -->
+            <div class="text-center mb-6 md:mb-8 z-10">
+                <div class="inline-flex items-center space-x-2 px-3.5 py-1 rounded-full bg-cyan-950/70 border border-cyan-400/30 text-cyan-300 text-xs font-mono mb-3">
+                    <span class="w-2 h-2 rounded-full bg-cyan-400 animate-ping"></span>
+                    <span>INTERACTIVE SYSTEM ARCHITECTURE // 點擊節點探索領域</span>
+                </div>
+                <h1 class="text-2xl sm:text-3xl md:text-4xl font-black tracking-tight text-white">
+                    硬體工程師全解析 <span class="text-transparent bg-clip-text bg-gradient-to-r from-cyan-400 to-blue-500">Hardware Engineering</span>
+                </h1>
+            </div>
+
+            <!-- 桌面版心智圖互動舞台 (Desktop Mind Map Canvas) -->
+            <div class="hidden lg:block relative w-full max-w-6xl h-[560px] mx-auto select-none">
+                
+                <!-- SVG PCB 電路連線與訊號脈衝 -->
+                <svg class="absolute inset-0 w-full h-full pointer-events-none" viewBox="0 0 1152 560" fill="none">
+                    <defs>
+                        <linearGradient id="lineGradCyan" x1="0%" y1="0%" x2="100%" y2="0%">
+                            <stop offset="0%" stop-color="#00F0FF" stop-opacity="0.7" />
+                            <stop offset="100%" stop-color="#3B82F6" stop-opacity="0.35" />
+                        </linearGradient>
+                        <filter id="glowFilter" x="-20%" y="-20%" width="140%" height="140%">
+                            <feGaussianBlur stdDeviation="3" result="blur" />
+                            <feComposite in="SourceGraphic" in2="blur" operator="over" />
+                        </filter>
+                    </defs>
+
+                    <!-- 左上路徑：中心 (576, 280) -> Node 01 (220, 125) -->
+                    <path d="M 465 250 L 390 250 L 330 125 L 270 125" stroke="url(#lineGradCyan)" stroke-width="2" />
+                    <path d="M 465 250 L 390 250 L 330 125 L 270 125" stroke="#00F0FF" stroke-width="3" stroke-linecap="round" class="pcb-trace-pulse" filter="url(#glowFilter)" />
+                    <circle cx="390" cy="250" r="4" fill="#070B14" stroke="#00F0FF" stroke-width="2" />
+                    <circle cx="330" cy="125" r="4" fill="#070B14" stroke="#00F0FF" stroke-width="2" />
+
+                    <!-- 右上路徑：中心 (576, 280) -> Node 02 (932, 125) -->
+                    <path d="M 687 250 L 762 250 L 822 125 L 882 125" stroke="url(#lineGradCyan)" stroke-width="2" />
+                    <path d="M 687 250 L 762 250 L 822 125 L 882 125" stroke="#3B82F6" stroke-width="3" stroke-linecap="round" class="pcb-trace-pulse pcb-trace-pulse-delay-1" filter="url(#glowFilter)" />
+                    <circle cx="762" cy="250" r="4" fill="#070B14" stroke="#3B82F6" stroke-width="2" />
+                    <circle cx="822" cy="125" r="4" fill="#070B14" stroke="#3B82F6" stroke-width="2" />
+
+                    <!-- 左下路徑：中心 (576, 280) -> Node 03 (220, 435) -->
+                    <path d="M 465 310 L 390 310 L 330 435 L 270 435" stroke="url(#lineGradCyan)" stroke-width="2" />
+                    <path d="M 465 310 L 390 310 L 330 435 L 270 435" stroke="#10B981" stroke-width="3" stroke-linecap="round" class="pcb-trace-pulse pcb-trace-pulse-delay-2" filter="url(#glowFilter)" />
+                    <circle cx="390" cy="310" r="4" fill="#070B14" stroke="#10B981" stroke-width="2" />
+                    <circle cx="330" cy="435" r="4" fill="#070B14" stroke="#10B981" stroke-width="2" />
+
+                    <!-- 右下路徑：中心 (576, 280) -> Node 04 (932, 435) -->
+                    <path d="M 687 310 L 762 310 L 822 435 L 882 435" stroke="url(#lineGradCyan)" stroke-width="2" />
+                    <path d="M 687 310 L 762 310 L 822 435 L 882 435" stroke="#F59E0B" stroke-width="3" stroke-linecap="round" class="pcb-trace-pulse pcb-trace-pulse-delay-3" filter="url(#glowFilter)" />
+                    <circle cx="762" cy="310" r="4" fill="#070B14" stroke="#F59E0B" stroke-width="2" />
+                    <circle cx="822" cy="435" r="4" fill="#070B14" stroke="#F59E0B" stroke-width="2" />
+                </svg>
+
+                <!-- 中央主題核心節點 (Center IC Core) -->
+                <div class="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 z-20">
+                    <div class="relative w-60 h-60 rounded-3xl bg-gradient-to-br from-slate-900 via-[#0B162C] to-slate-950 border-2 border-cyan-400 chip-glow flex flex-col items-center justify-center text-center p-5 animate-float">
+                        <!-- 晶片四周金屬接腳裝飾 -->
+                        <div class="absolute -top-2.5 inset-x-10 flex justify-between">
+                            <span class="w-2 h-2.5 bg-cyan-400/80 rounded-t-sm"></span><span class="w-2 h-2.5 bg-cyan-400/80 rounded-t-sm"></span><span class="w-2 h-2.5 bg-cyan-400/80 rounded-t-sm"></span><span class="w-2 h-2.5 bg-cyan-400/80 rounded-t-sm"></span><span class="w-2 h-2.5 bg-cyan-400/80 rounded-t-sm"></span>
+                        </div>
+                        <div class="absolute -bottom-2.5 inset-x-10 flex justify-between">
+                            <span class="w-2 h-2.5 bg-cyan-400/80 rounded-b-sm"></span><span class="w-2 h-2.5 bg-cyan-400/80 rounded-b-sm"></span><span class="w-2 h-2.5 bg-cyan-400/80 rounded-b-sm"></span><span class="w-2 h-2.5 bg-cyan-400/80 rounded-b-sm"></span><span class="w-2 h-2.5 bg-cyan-400/80 rounded-b-sm"></span>
+                        </div>
+                        <div class="absolute -left-2.5 inset-y-10 flex flex-col justify-between">
+                            <span class="w-2.5 h-2 bg-cyan-400/80 rounded-l-sm"></span><span class="w-2.5 h-2 bg-cyan-400/80 rounded-l-sm"></span><span class="w-2.5 h-2 bg-cyan-400/80 rounded-l-sm"></span><span class="w-2.5 h-2 bg-cyan-400/80 rounded-l-sm"></span>
+                        </div>
+                        <div class="absolute -right-2.5 inset-y-10 flex flex-col justify-between">
+                            <span class="w-2.5 h-2 bg-cyan-400/80 rounded-r-sm"></span><span class="w-2.5 h-2 bg-cyan-400/80 rounded-r-sm"></span><span class="w-2.5 h-2 bg-cyan-400/80 rounded-r-sm"></span><span class="w-2.5 h-2 bg-cyan-400/80 rounded-r-sm"></span>
+                        </div>
+
+                        <!-- 晶片內部電路環 -->
+                        <div class="w-14 h-14 rounded-2xl bg-cyan-500/15 border border-cyan-400/50 flex items-center justify-center mb-3 shadow-inner">
+                            <svg class="w-8 h-8 text-cyan-300" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M9 3v2m6-2v2M9 19v2m6-2v2M5 9H3m2 6H3m18-6h-2m2 6h-2M7 19h10a2 2 0 002-2V7a2 2 0 00-2-2H7a2 2 0 00-2 2v10a2 2 0 002 2zM9 9h6v6H9V9z" />
+                            </svg>
+                        </div>
+                        <span class="font-mono text-[11px] tracking-widest text-cyan-400 uppercase mb-1">CORE UNIT // HW-ENG</span>
+                        <h2 class="text-2xl font-black text-white tracking-wide">硬體工程師</h2>
+                        <p class="text-xs text-slate-300 mt-1.5 leading-relaxed">實體電路與系統開發核心</p>
+                    </div>
+                </div>
+
+                <!-- 分支按鈕 01 (左上) -->
+                <button onclick="navigateTo('workflow')" class="cyber-card group absolute left-4 top-12 w-72 p-5 rounded-2xl text-left cursor-pointer border-l-4 border-l-cyan-400">
+                    <div class="flex items-center justify-between mb-2">
+                        <span class="font-mono text-xs font-bold px-2.5 py-0.5 rounded bg-cyan-500/20 text-cyan-300 border border-cyan-400/30">NODE // 01</span>
+                        <span class="text-cyan-400 group-hover:translate-x-1 transition-transform">→</span>
+                    </div>
+                    <h3 class="text-lg font-bold text-white group-hover:text-cyan-300 transition-colors">主要工作內容與開發流程</h3>
+                    <p class="text-xs text-slate-400 mt-1.5 leading-relaxed">EVT → DVT → PVT → MP 開發週期、電路設計、除錯與安規驗證。</p>
+                </button>
+
+                <!-- 分支按鈕 02 (右上) -->
+                <button onclick="navigateTo('roles')" class="cyber-card group absolute right-4 top-12 w-72 p-5 rounded-2xl text-left cursor-pointer border-r-4 border-r-blue-400">
+                    <div class="flex items-center justify-between mb-2">
+                        <span class="font-mono text-xs font-bold px-2.5 py-0.5 rounded bg-blue-500/20 text-blue-300 border border-blue-400/30">NODE // 02</span>
+                        <span class="text-blue-400 group-hover:translate-x-1 transition-transform">→</span>
+                    </div>
+                    <h3 class="text-lg font-bold text-white group-hover:text-blue-300 transition-colors">硬體工程師的常見細分領域</h3>
+                    <p class="text-xs text-slate-400 mt-1.5 leading-relaxed">System HW、Power EE、RF、SI/PI 與 IC 應用工程師 (AE/FAE) 職責比較。</p>
+                </button>
+
+                <!-- 分支按鈕 03 (左下) -->
+                <button onclick="navigateTo('skills')" class="cyber-card group absolute left-4 bottom-12 w-72 p-5 rounded-2xl text-left cursor-pointer border-l-4 border-l-emerald-400">
+                    <div class="flex items-center justify-between mb-2">
+                        <span class="font-mono text-xs font-bold px-2.5 py-0.5 rounded bg-emerald-500/20 text-emerald-300 border border-emerald-400/30">NODE // 03</span>
+                        <span class="text-emerald-400 group-hover:translate-x-1 transition-transform">→</span>
+                    </div>
+                    <h3 class="text-lg font-bold text-white group-hover:text-emerald-300 transition-colors">必備核心能力與工具</h3>
+                    <p class="text-xs text-slate-400 mt-1.5 leading-relaxed">電子電路學基礎、OrCAD/Allegro 軟體、高階示波器與跨部門溝通力。</p>
+                </button>
+
+                <!-- 分支按鈕 04 (右下) -->
+                <button onclick="navigateTo('career')" class="cyber-card group absolute right-4 bottom-12 w-72 p-5 rounded-2xl text-left cursor-pointer border-r-4 border-r-amber-400">
+                    <div class="flex items-center justify-between mb-2">
+                        <span class="font-mono text-xs font-bold px-2.5 py-0.5 rounded bg-amber-500/20 text-amber-300 border border-amber-400/30">NODE // 04</span>
+                        <span class="text-amber-400 group-hover:translate-x-1 transition-transform">→</span>
+                    </div>
+                    <h3 class="text-lg font-bold text-white group-hover:text-amber-300 transition-colors">產業現況與職涯發展</h3>
+                    <p class="text-xs text-slate-400 mt-1.5 leading-relaxed">台灣科技業生態、工作挑戰與技術專家、管理層、跨界 PM 晉升路徑。</p>
+                </button>
+            </div>
+
+            <!-- 手機與平板版響應式心智圖 (Mobile / Tablet Mind Map) -->
+            <div class="lg:hidden w-full max-w-lg mx-auto flex flex-col items-center">
+                <!-- 中央晶片節點 -->
+                <div class="w-full p-5 rounded-2xl bg-gradient-to-br from-slate-900 to-[#0B162C] border-2 border-cyan-400 chip-glow text-center mb-2">
+                    <span class="font-mono text-xs text-cyan-400 tracking-widest">CORE UNIT // HARDWARE ENGINEER</span>
+                    <h2 class="text-2xl font-black text-white mt-1">硬體工程師</h2>
+                    <p class="text-xs text-slate-300 mt-1">將晶片、被動元件與連接器整合成穩定系統的核心角色</p>
+                </div>
+
+                <!-- 垂直匯流排連線裝飾 -->
+                <div class="h-8 w-0.5 bg-gradient-to-b from-cyan-400 to-blue-500 relative">
+                    <span class="absolute top-1/2 -left-1 w-2.5 h-2.5 rounded-full bg-cyan-400 animate-ping"></span>
+                </div>
+
+                <!-- 四個垂直分支按鈕 -->
+                <div class="w-full space-y-3.5">
+                    <button onclick="navigateTo('workflow')" class="cyber-card w-full p-4 rounded-xl text-left flex items-center justify-between border-l-4 border-l-cyan-400">
+                        <div>
+                            <span class="font-mono text-xs text-cyan-400 font-bold">01 // WORKFLOW</span>
+                            <h3 class="text-base font-bold text-white mt-0.5">主要工作內容與開發流程</h3>
+                            <p class="text-xs text-slate-400 mt-0.5">EVT→MP 週期、電路圖設計、Bring-up 除錯</p>
+                        </div>
+                        <span class="text-cyan-400 text-xl ml-3">→</span>
+                    </button>
+
+                    <button onclick="navigateTo('roles')" class="cyber-card w-full p-4 rounded-xl text-left flex items-center justify-between border-l-4 border-l-blue-400">
+                        <div>
+                            <span class="font-mono text-xs text-blue-400 font-bold">02 // SPECIALTIES</span>
+                            <h3 class="text-base font-bold text-white mt-0.5">硬體工程師的常見細分領域</h3>
+                            <p class="text-xs text-slate-400 mt-0.5">System HW、Power、RF、SI/PI 與 AE/FAE</p>
+                        </div>
+                        <span class="text-blue-400 text-xl ml-3">→</span>
+                    </button>
+
+                    <button onclick="navigateTo('skills')" class="cyber-card w-full p-4 rounded-xl text-left flex items-center justify-between border-l-4 border-l-emerald-400">
+                        <div>
+                            <span class="font-mono text-xs text-emerald-400 font-bold">03 // SKILLS & TOOLS</span>
+                            <h3 class="text-base font-bold text-white mt-0.5">必備核心能力與工具</h3>
+                            <p class="text-xs text-slate-400 mt-0.5">基礎學科、EDA 軟體、示波器與跨部門協作</p>
+                        </div>
+                        <span class="text-emerald-400 text-xl ml-3">→</span>
+                    </button>
+
+                    <button onclick="navigateTo('career')" class="cyber-card w-full p-4 rounded-xl text-left flex items-center justify-between border-l-4 border-l-amber-400">
+                        <div>
+                            <span class="font-mono text-xs text-amber-400 font-bold">04 // INDUSTRY & CAREER</span>
+                            <h3 class="text-base font-bold text-white mt-0.5">產業現況與職涯發展</h3>
+                            <p class="text-xs text-slate-400 mt-0.5">台灣供應鏈生態、挑戰與未來晉升路徑</p>
+                        </div>
+                        <span class="text-amber-400 text-xl ml-3">→</span>
+                    </button>
+                </div>
+            </div>
+        </section>
+
+
+        <!-- =====================================================================
+             VIEW 2: 01. 主要工作內容與開發流程 (#workflow)
+             ===================================================================== -->
+        <section id="view-workflow" class="view-section max-w-6xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-12">
+            <!-- 麵包屑與返回鈕 -->
+            <div class="flex flex-wrap items-center justify-between gap-4 mb-8">
+                <button onclick="navigateTo('home')" class="inline-flex items-center space-x-2 px-4 py-2 rounded-xl bg-slate-900/90 border border-cyan-500/40 text-cyan-300 hover:bg-cyan-500/20 transition-all text-sm font-medium">
+                    <span>← 返回心智圖首頁</span>
+                </button>
+                <span class="font-mono text-xs text-cyan-400 bg-cyan-950/60 px-3 py-1.5 rounded-lg border border-cyan-500/30">MODULE 01 // DEVELOPMENT LIFECYCLE</span>
+            </div>
+
+            <!-- 標題區 -->
+            <div class="mb-8">
+                <h2 class="text-2xl sm:text-3xl font-black text-white flex items-center gap-3">
+                    <span class="text-cyan-400 font-mono">01.</span> 主要工作內容與開發流程
+                </h2>
+                <p class="text-slate-300 mt-2 text-sm sm:text-base max-w-3xl leading-relaxed">
+                    硬體開發通常跟著產品專案的生命週期推進，從最初的晶片選型評估，一路到工廠量產導入，每個環節都考驗工程師的嚴謹度與除錯能力。
+                </p>
+            </div>
+
+            <!-- 互動式產品開發生命週期時間軸 (EVT -> DVT -> PVT -> MP) -->
+            <div class="cyber-card rounded-2xl p-5 sm:p-6 mb-8">
+                <div class="flex items-center justify-between mb-4">
+                    <h3 class="text-sm font-mono uppercase tracking-wider text-cyan-400 font-bold">Product Lifecycle Pipeline (點擊階段檢視重點)</h3>
+                    <span class="text-xs text-slate-400 hidden sm:inline">點擊下方階段標籤切換說明</span>
+                </div>
+                
+                <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 mb-4" id="lifecycle-tabs">
+                    <button onclick="selectLifecycle('EVT')" data-stage="EVT" class="stage-btn p-3 rounded-xl border border-cyan-400 bg-cyan-500/20 text-left transition-all">
+                        <div class="font-mono text-base font-bold text-cyan-300">EVT</div>
+                        <div class="text-xs text-slate-200 mt-0.5">工程驗證測試</div>
+                    </button>
+                    <button onclick="selectLifecycle('DVT')" data-stage="DVT" class="stage-btn p-3 rounded-xl border border-slate-700 bg-slate-900/60 hover:border-cyan-500/40 text-left transition-all">
+                        <div class="font-mono text-base font-bold text-slate-300">DVT</div>
+                        <div class="text-xs text-slate-400 mt-0.5">設計驗證測試</div>
+                    </button>
+                    <button onclick="selectLifecycle('PVT')" data-stage="PVT" class="stage-btn p-3 rounded-xl border border-slate-700 bg-slate-900/60 hover:border-cyan-500/40 text-left transition-all">
+                        <div class="font-mono text-base font-bold text-slate-300">PVT</div>
+                        <div class="text-xs text-slate-400 mt-0.5">生產驗證測試</div>
+                    </button>
+                    <button onclick="selectLifecycle('MP')" data-stage="MP" class="stage-btn p-3 rounded-xl border border-slate-700 bg-slate-900/60 hover:border-cyan-500/40 text-left transition-all">
+                        <div class="font-mono text-base font-bold text-slate-300">MP</div>
+                        <div class="text-xs text-slate-400 mt-0.5">正式大規模量產</div>
+                    </button>
+                </div>
+
+                <!-- 階段說明顯示框 -->
+                <div id="lifecycle-detail" class="p-4 rounded-xl bg-slate-950/80 border border-cyan-500/25 text-sm text-slate-200 leading-relaxed">
+                    <span class="font-mono font-bold text-cyan-400 mr-2">[EVT - Engineering Verification Test]</span>
+                    第一版實體樣機試作。硬體工程師重點在於「功能實現與除錯（Bring-up）」，確認主晶片能否正常開機、各介面基本通訊是否正常，常伴隨大量飛線修改。
+                </div>
+            </div>
+
+            <!-- 六大核心工作階段卡片網格 -->
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+                <!-- Step 1 -->
+                <div class="cyber-card rounded-2xl p-6 flex flex-col justify-between">
+                    <div>
+                        <div class="flex items-center justify-between mb-3">
+                            <span class="font-mono text-xs font-bold px-2.5 py-1 rounded bg-cyan-500/15 text-cyan-300 border border-cyan-400/30">STEP 01</span>
+                            <span class="font-mono text-xs text-slate-400">Architecture</span>
+                        </div>
+                        <h3 class="text-lg font-bold text-white mb-2">規格評估與架構規劃</h3>
+                        <p class="text-sm text-slate-300 leading-relaxed">
+                            根據產品需求（效能、功耗、成本、體積），決定採用哪顆主晶片（CPU/GPU/MCU）、記憶體規格與電源架構，並繪製<strong class="text-cyan-300 font-medium">系統方塊圖（Block Diagram）</strong>。
+                        </p>
+                    </div>
+                    <div class="mt-4 pt-3 border-t border-slate-800 flex flex-wrap gap-1.5">
+                        <span class="text-[11px] font-mono px-2 py-0.5 rounded bg-slate-800 text-cyan-300">BOM 成本評估</span>
+                        <span class="text-[11px] font-mono px-2 py-0.5 rounded bg-slate-800 text-cyan-300">Block Diagram</span>
+                    </div>
+                </div>
+
+                <!-- Step 2 -->
+                <div class="cyber-card rounded-2xl p-6 flex flex-col justify-between">
+                    <div>
+                        <div class="flex items-center justify-between mb-3">
+                            <span class="font-mono text-xs font-bold px-2.5 py-1 rounded bg-cyan-500/15 text-cyan-300 border border-cyan-400/30">STEP 02</span>
+                            <span class="font-mono text-xs text-slate-400">Schematic</span>
+                        </div>
+                        <h3 class="text-lg font-bold text-white mb-2">電路圖設計（Schematic Design）</h3>
+                        <p class="text-sm text-slate-300 leading-relaxed">
+                            使用 EDA 工具（如 OrCAD、Cadence Allegro）繪製詳細電路圖，確保各元件之間的訊號連接、電壓準位轉換與過電壓/過電流保護機制正確無誤。
+                        </p>
+                    </div>
+                    <div class="mt-4 pt-3 border-t border-slate-800 flex flex-wrap gap-1.5">
+                        <span class="text-[11px] font-mono px-2 py-0.5 rounded bg-slate-800 text-cyan-300">OrCAD Capture</span>
+                        <span class="text-[11px] font-mono px-2 py-0.5 rounded bg-slate-800 text-cyan-300">電路保護設計</span>
+                    </div>
+                </div>
+
+                <!-- Step 3 -->
+                <div class="cyber-card rounded-2xl p-6 flex flex-col justify-between">
+                    <div>
+                        <div class="flex items-center justify-between mb-3">
+                            <span class="font-mono text-xs font-bold px-2.5 py-1 rounded bg-cyan-500/15 text-cyan-300 border border-cyan-400/30">STEP 03</span>
+                            <span class="font-mono text-xs text-slate-400">PCB Layout</span>
+                        </div>
+                        <h3 class="text-lg font-bold text-white mb-2">PCB 佈局指導（Layout Guide）</h3>
+                        <p class="text-sm text-slate-300 leading-relaxed">
+                            交給 Layout 工程師排線前，定義關鍵訊號走線規則（如高速訊號阻抗匹配、電源層分割、散熱過孔考量），並在佈局完成後進行嚴格的 Review。
+                        </p>
+                    </div>
+                    <div class="mt-4 pt-3 border-t border-slate-800 flex flex-wrap gap-1.5">
+                        <span class="text-[11px] font-mono px-2 py-0.5 rounded bg-slate-800 text-cyan-300">阻抗控制</span>
+                        <span class="text-[11px] font-mono px-2 py-0.5 rounded bg-slate-800 text-cyan-300">疊構與散熱</span>
+                    </div>
+                </div>
+
+                <!-- Step 4 -->
+                <div class="cyber-card rounded-2xl p-6 flex flex-col justify-between">
+                    <div>
+                        <div class="flex items-center justify-between mb-3">
+                            <span class="font-mono text-xs font-bold px-2.5 py-1 rounded bg-cyan-500/15 text-cyan-300 border border-cyan-400/30">STEP 04</span>
+                            <span class="font-mono text-xs text-slate-400">Bring-up & Debug</span>
+                        </div>
+                        <h3 class="text-lg font-bold text-white mb-2">電路板打樣與除錯</h3>
+                        <p class="text-sm text-slate-300 leading-relaxed">
+                            拿到第一版實體電路板（PCBA）後上電測試。若發生無法開機、訊號異常或過熱，需使用示波器、邏輯分析儀抓出問題並進行<strong class="text-cyan-300 font-medium">「飛線（Rework）」</strong>修改。
+                        </p>
+                    </div>
+                    <div class="mt-4 pt-3 border-t border-slate-800 flex flex-wrap gap-1.5">
+                        <span class="text-[11px] font-mono px-2 py-0.5 rounded bg-slate-800 text-cyan-300">Power On 測試</span>
+                        <span class="text-[11px] font-mono px-2 py-0.5 rounded bg-slate-800 text-cyan-300">焊接與飛線</span>
+                    </div>
+                </div>
+
+                <!-- Step 5 -->
+                <div class="cyber-card rounded-2xl p-6 flex flex-col justify-between">
+                    <div>
+                        <div class="flex items-center justify-between mb-3">
+                            <span class="font-mono text-xs font-bold px-2.5 py-1 rounded bg-cyan-500/15 text-cyan-300 border border-cyan-400/30">STEP 05</span>
+                            <span class="font-mono text-xs text-slate-400">SI / PI Verification</span>
+                        </div>
+                        <h3 class="text-lg font-bold text-white mb-2">訊號與電源完整性驗證</h3>
+                        <p class="text-sm text-slate-300 leading-relaxed">
+                            針對高速傳輸介面（如 PCIe、USB、DDR）量測<strong class="text-cyan-300 font-medium">眼圖（Eye Diagram）</strong>，確保高速傳輸下不失真；同時確認系統滿載時電源漣波依然穩定。
+                        </p>
+                    </div>
+                    <div class="mt-4 pt-3 border-t border-slate-800 flex flex-wrap gap-1.5">
+                        <span class="text-[11px] font-mono px-2 py-0.5 rounded bg-slate-800 text-cyan-300">Eye Diagram</span>
+                        <span class="text-[11px] font-mono px-2 py-0.5 rounded bg-slate-800 text-cyan-300">Power Ripple</span>
+                    </div>
+                </div>
+
+                <!-- Step 6 -->
+                <div class="cyber-card rounded-2xl p-6 flex flex-col justify-between">
+                    <div>
+                        <div class="flex items-center justify-between mb-3">
+                            <span class="font-mono text-xs font-bold px-2.5 py-1 rounded bg-cyan-500/15 text-cyan-300 border border-cyan-400/30">STEP 06</span>
+                            <span class="font-mono text-xs text-slate-400">Compliance & NPI</span>
+                        </div>
+                        <h3 class="text-lg font-bold text-white mb-2">安規認證與量產導入</h3>
+                        <p class="text-sm text-slate-300 leading-relaxed">
+                            協助產品通過各國安規與電磁相容性測試（EMI / EMC，如 FCC、CE 認證），並支援工廠端解決生產線上的測試良率與組裝異常問題。
+                        </p>
+                    </div>
+                    <div class="mt-4 pt-3 border-t border-slate-800 flex flex-wrap gap-1.5">
+                        <span class="text-[11px] font-mono px-2 py-0.5 rounded bg-slate-800 text-cyan-300">EMI / EMC 認證</span>
+                        <span class="text-[11px] font-mono px-2 py-0.5 rounded bg-slate-800 text-cyan-300">產線良率提升</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 底部頁面切換導航 -->
+            <div class="mt-10 pt-6 border-t border-slate-800/80 flex justify-between items-center">
+                <button onclick="navigateTo('home')" class="text-sm text-slate-400 hover:text-cyan-300 transition-colors">← 返回心智圖</button>
+                <button onclick="navigateTo('roles')" class="px-5 py-2.5 rounded-xl bg-blue-500/20 border border-blue-400/40 text-blue-300 hover:bg-blue-500/30 transition-all text-sm font-medium">
+                    下一章：02. 常見細分領域 →
+                </button>
+            </div>
+        </section>
+
+
+        <!-- =====================================================================
+             VIEW 3: 02. 硬體工程師的常見細分領域 (#roles)
+             ===================================================================== -->
+        <section id="view-roles" class="view-section max-w-6xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-12">
+            <!-- 麵包屑與返回鈕 -->
+            <div class="flex flex-wrap items-center justify-between gap-4 mb-8">
+                <button onclick="navigateTo('home')" class="inline-flex items-center space-x-2 px-4 py-2 rounded-xl bg-slate-900/90 border border-blue-500/40 text-blue-300 hover:bg-blue-500/20 transition-all text-sm font-medium">
+                    <span>← 返回心智圖首頁</span>
+                </button>
+                <span class="font-mono text-xs text-blue-400 bg-blue-950/60 px-3 py-1.5 rounded-lg border border-blue-500/30">MODULE 02 // SPECIALIZED ROLES</span>
+            </div>
+
+            <!-- 標題區 -->
+            <div class="mb-8">
+                <h2 class="text-2xl sm:text-3xl font-black text-white flex items-center gap-3">
+                    <span class="text-blue-400 font-mono">02.</span> 硬體工程師的常見細分領域
+                </h2>
+                <p class="text-slate-300 mt-2 text-sm sm:text-base max-w-3xl leading-relaxed">
+                    隨著電子產品（如 AI 伺服器、智慧型手機、車用電子）複雜度大幅提高，硬體工程師通常會依據專業技術領域進行深度分工。
+                </p>
+            </div>
+
+            <!-- 五大細分領域卡片 -->
+            <div class="space-y-4 mb-10">
+                <!-- Role 1 -->
+                <div class="cyber-card rounded-2xl p-5 sm:p-6 border-l-4 border-l-blue-400">
+                    <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+                        <div class="md:w-1/3">
+                            <span class="font-mono text-xs text-blue-400 font-bold">ROLE 01 // SYSTEM</span>
+                            <h3 class="text-xl font-bold text-white mt-0.5">系統硬體工程師</h3>
+                            <p class="font-mono text-xs text-slate-400 mt-0.5">System Hardware Engineer</p>
+                        </div>
+                        <div class="md:w-2/3">
+                            <p class="text-sm sm:text-base text-slate-200 leading-relaxed">
+                                負責整機主機板電路設計、各子系統（CPU、記憶體、I/O 介面）整合與專案開發進度推進，是最常見且需要具備全局觀的硬體核心職位。
+                            </p>
+                            <div class="mt-3 flex flex-wrap gap-2">
+                                <span class="text-xs font-mono px-2.5 py-0.5 rounded bg-blue-500/15 text-blue-300">主機板架構</span>
+                                <span class="text-xs font-mono px-2.5 py-0.5 rounded bg-blue-500/15 text-blue-300">子系統整合</span>
+                                <span class="text-xs font-mono px-2.5 py-0.5 rounded bg-blue-500/15 text-blue-300">專案時程掌控</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Role 2 -->
+                <div class="cyber-card rounded-2xl p-5 sm:p-6 border-l-4 border-l-cyan-400">
+                    <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+                        <div class="md:w-1/3">
+                            <span class="font-mono text-xs text-cyan-400 font-bold">ROLE 02 // POWER</span>
+                            <h3 class="text-xl font-bold text-white mt-0.5">電源工程師</h3>
+                            <p class="font-mono text-xs text-slate-400 mt-0.5">Power Electronics Engineer (Power EE)</p>
+                        </div>
+                        <div class="md:w-2/3">
+                            <p class="text-sm sm:text-base text-slate-200 leading-relaxed">
+                                專注於電源管理晶片（PMIC）、高效率 DC-DC / AC-DC 轉換器、鋰電池充放電保護電路，以及高功率 AI 伺服器電源供應系統設計與熱管理。
+                            </p>
+                            <div class="mt-3 flex flex-wrap gap-2">
+                                <span class="text-xs font-mono px-2.5 py-0.5 rounded bg-cyan-500/15 text-cyan-300">PMIC / VR 設計</span>
+                                <span class="text-xs font-mono px-2.5 py-0.5 rounded bg-cyan-500/15 text-cyan-300">轉換效率與散熱</span>
+                                <span class="text-xs font-mono px-2.5 py-0.5 rounded bg-cyan-500/15 text-cyan-300">電池保護 (BMS)</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Role 3 -->
+                <div class="cyber-card rounded-2xl p-5 sm:p-6 border-l-4 border-l-indigo-400">
+                    <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+                        <div class="md:w-1/3">
+                            <span class="font-mono text-xs text-indigo-400 font-bold">ROLE 03 // WIRELESS</span>
+                            <h3 class="text-xl font-bold text-white mt-0.5">射頻工程師</h3>
+                            <p class="font-mono text-xs text-slate-400 mt-0.5">RF (Radio Frequency) Engineer</p>
+                        </div>
+                        <div class="md:w-2/3">
+                            <p class="text-sm sm:text-base text-slate-200 leading-relaxed">
+                                負責無線通訊模組（Wi-Fi 7、藍牙、5G、GPS、UWB）的天線阻抗匹配、高頻射頻電路設計、無線收發靈敏度調校與電磁雜訊抑制（De-sense 處理）。
+                            </p>
+                            <div class="mt-3 flex flex-wrap gap-2">
+                                <span class="text-xs font-mono px-2.5 py-0.5 rounded bg-indigo-500/15 text-indigo-300">天線匹配調校</span>
+                                <span class="text-xs font-mono px-2.5 py-0.5 rounded bg-indigo-500/15 text-indigo-300">Wi-Fi / 5G / BT</span>
+                                <span class="text-xs font-mono px-2.5 py-0.5 rounded bg-indigo-500/15 text-indigo-300">VNA 網路分析</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Role 4 -->
+                <div class="cyber-card rounded-2xl p-5 sm:p-6 border-l-4 border-l-emerald-400">
+                    <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+                        <div class="md:w-1/3">
+                            <span class="font-mono text-xs text-emerald-400 font-bold">ROLE 04 // HIGH-SPEED</span>
+                            <h3 class="text-xl font-bold text-white mt-0.5">訊號完整性工程師</h3>
+                            <p class="font-mono text-xs text-slate-400 mt-0.5">SI / PI Engineer</p>
+                        </div>
+                        <div class="md:w-2/3">
+                            <p class="text-sm sm:text-base text-slate-200 leading-relaxed">
+                                透過電磁模擬軟體（如 HFSS、ADS）與高頻寬量測儀器，解決高速訊號（PCIe Gen5/6、DDR5、SerDes）傳輸衰減、串擾（Crosstalk）與電源平面雜訊問題。
+                            </p>
+                            <div class="mt-3 flex flex-wrap gap-2">
+                                <span class="text-xs font-mono px-2.5 py-0.5 rounded bg-emerald-500/15 text-emerald-300">高速通道模擬</span>
+                                <span class="text-xs font-mono px-2.5 py-0.5 rounded bg-emerald-500/15 text-emerald-300">Crosstalk 抑制</span>
+                                <span class="text-xs font-mono px-2.5 py-0.5 rounded bg-emerald-500/15 text-emerald-300">PDN 電源阻抗</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Role 5 -->
+                <div class="cyber-card rounded-2xl p-5 sm:p-6 border-l-4 border-l-amber-400">
+                    <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+                        <div class="md:w-1/3">
+                            <span class="font-mono text-xs text-amber-400 font-bold">ROLE 05 // SEMICONDUCTOR</span>
+                            <h3 class="text-xl font-bold text-white mt-0.5">IC 應用工程師</h3>
+                            <p class="font-mono text-xs text-slate-400 mt-0.5">AE / FAE (Application Engineer)</p>
+                        </div>
+                        <div class="md:w-2/3">
+                            <p class="text-sm sm:text-base text-slate-200 leading-relaxed">
+                                任職於半導體設計廠（如聯發科、瑞昱、聯詠），負責撰寫參考設計電路（Reference Design）與設計指南，並協助系統廠客戶解決導入自家晶片時的硬體問題。
+                            </p>
+                            <div class="mt-3 flex flex-wrap gap-2">
+                                <span class="text-xs font-mono px-2.5 py-0.5 rounded bg-amber-500/15 text-amber-300">Reference Design</span>
+                                <span class="text-xs font-mono px-2.5 py-0.5 rounded bg-amber-500/15 text-amber-300">客戶端技術支援</span>
+                                <span class="text-xs font-mono px-2.5 py-0.5 rounded bg-amber-500/15 text-amber-300">晶片驗證平台</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 延伸補充：容易混淆的相關職務對照表 -->
+            <div class="cyber-card rounded-2xl p-6 bg-slate-900/90 border border-blue-400/30">
+                <h3 class="text-lg font-bold text-white mb-4 flex items-center gap-2">
+                    <span class="text-blue-400 font-mono">[!]</span> 延伸補充：容易混淆的科技業相關職務
+                </h3>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div class="p-4 rounded-xl bg-slate-950/80 border border-slate-800">
+                        <div class="font-mono text-xs text-cyan-400 font-bold mb-1">HW vs. FW（韌體工程師）</div>
+                        <p class="text-sm text-slate-300 leading-relaxed">
+                            <strong class="text-white">HW</strong> 負責畫電路板與確保電流、訊號物理層正確；<strong class="text-white">FW</strong> 則負責撰寫跑在晶片上的底層 C 語言程式碼（如 BIOS、Driver），讓硬體元件能被作業系統控制。兩者日常除錯密不可分。
+                        </p>
+                    </div>
+                    <div class="p-4 rounded-xl bg-slate-950/80 border border-slate-800">
+                        <div class="font-mono text-xs text-blue-400 font-bold mb-1">HW vs. 數位 IC 設計工程師（Digital IC Design）</div>
+                        <p class="text-sm text-slate-300 leading-relaxed">
+                            <strong class="text-white">IC 設計工程師</strong>是用 Verilog 寫程式「設計晶片內部的邏輯電路」；而系統廠的<strong class="text-white">硬體工程師</strong>則是把一顆顆做好的 IC 買回來，「在 PCB 電路板上把它們整合成一台電腦或手機」。
+                        </p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 底部頁面切換導航 -->
+            <div class="mt-10 pt-6 border-t border-slate-800/80 flex justify-between items-center">
+                <button onclick="navigateTo('workflow')" class="text-sm text-slate-400 hover:text-cyan-300 transition-colors">← 上一章：01. 工作與流程</button>
+                <button onclick="navigateTo('skills')" class="px-5 py-2.5 rounded-xl bg-emerald-500/20 border border-emerald-400/40 text-emerald-300 hover:bg-emerald-500/30 transition-all text-sm font-medium">
+                    下一章：03. 必備核心能力與工具 →
+                </button>
+            </div>
+        </section>
+
+
+        <!-- =====================================================================
+             VIEW 4: 03. 必備核心能力與工具 (#skills)
+             ===================================================================== -->
+        <section id="view-skills" class="view-section max-w-6xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-12">
+            <!-- 麵包屑與返回鈕 -->
+            <div class="flex flex-wrap items-center justify-between gap-4 mb-8">
+                <button onclick="navigateTo('home')" class="inline-flex items-center space-x-2 px-4 py-2 rounded-xl bg-slate-900/90 border border-emerald-500/40 text-emerald-300 hover:bg-emerald-500/20 transition-all text-sm font-medium">
+                    <span>← 返回心智圖首頁</span>
+                </button>
+                <span class="font-mono text-xs text-emerald-400 bg-emerald-950/60 px-3 py-1.5 rounded-lg border border-emerald-500/30">MODULE 03 // TECH STACK & INSTRUMENTS</span>
+            </div>
+
+            <!-- 標題區 -->
+            <div class="mb-8">
+                <h2 class="text-2xl sm:text-3xl font-black text-white flex items-center gap-3">
+                    <span class="text-emerald-400 font-mono">03.</span> 必備核心能力與工具
+                </h2>
+                <p class="text-slate-300 mt-2 text-sm sm:text-base max-w-3xl leading-relaxed">
+                    優秀的硬體工程師不僅需要紮實的電磁與電路理論基礎，更必須熟練操作 EDA 設計軟體與實驗室高精密量測儀器，並具備跨團隊溝通協調能力。
+                </p>
+            </div>
+
+            <!-- 四大能力象限網格 -->
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                
+                <!-- 1. 基礎學科 -->
+                <div class="cyber-card rounded-2xl p-6">
+                    <div class="flex items-center space-x-3 mb-4">
+                        <div class="w-10 h-10 rounded-xl bg-emerald-500/15 border border-emerald-400/40 flex items-center justify-center text-emerald-400 font-mono font-bold">01</div>
+                        <div>
+                            <h3 class="text-lg font-bold text-white">基礎學科理論</h3>
+                            <p class="font-mono text-xs text-emerald-400">Foundational Academics</p>
+                        </div>
+                    </div>
+                    <ul class="space-y-3 text-sm text-slate-300">
+                        <li class="p-3 rounded-xl bg-slate-950/70 border border-slate-800/90">
+                            <strong class="text-white block mb-0.5">電子學與電路學（極度熟練）</strong>
+                            所有類比/數位電路分析、電晶體開關特性、濾波器與回授穩定度的根本。
+                        </li>
+                        <li class="p-3 rounded-xl bg-slate-950/70 border border-slate-800/90">
+                            <strong class="text-white block mb-0.5">電磁學（高速訊號與 EMI 基礎）</strong>
+                            理解傳輸線效應、阻抗匹配、接地迴路（Return Path）與電磁干擾防治。
+                        </li>
+                        <li class="p-3 rounded-xl bg-slate-950/70 border border-slate-800/90">
+                            <strong class="text-white block mb-0.5">數位邏輯設計與微算機原理</strong>
+                            熟悉 I2C、SPI、UART、PCIe、USB 等常見匯流排通訊協定與時序邏輯。
+                        </li>
+                    </ul>
+                </div>
+
+                <!-- 2. 常用 EDA 設計軟體 -->
+                <div class="cyber-card rounded-2xl p-6">
+                    <div class="flex items-center space-x-3 mb-4">
+                        <div class="w-10 h-10 rounded-xl bg-cyan-500/15 border border-cyan-400/40 flex items-center justify-center text-cyan-400 font-mono font-bold">02</div>
+                        <div>
+                            <h3 class="text-lg font-bold text-white">常用 EDA 設計軟體</h3>
+                            <p class="font-mono text-xs text-cyan-400">Electronic Design Automation</p>
+                        </div>
+                    </div>
+                    <div class="space-y-3 text-sm text-slate-300">
+                        <div class="p-3.5 rounded-xl bg-slate-950/70 border border-slate-800/90 flex items-start justify-between gap-3">
+                            <div>
+                                <strong class="text-cyan-300 font-mono text-base">Cadence OrCAD / Allegro</strong>
+                                <p class="mt-1 text-xs sm:text-sm text-slate-300">台灣大型系統廠與 IC 設計廠最主流的電路圖繪製（Capture CIS）與高階多層板 PCB 佈局檢視工具。</p>
+                            </div>
+                            <span class="shrink-0 text-[11px] font-mono px-2 py-0.5 rounded bg-cyan-500/20 text-cyan-300">業界標準</span>
+                        </div>
+                        <div class="p-3.5 rounded-xl bg-slate-950/70 border border-slate-800/90">
+                            <strong class="text-white font-mono text-base">Altium Designer</strong>
+                            <p class="mt-1 text-xs sm:text-sm text-slate-300">整合電路圖、PCB 設計與 3D 機構檢視的一體化工具，廣泛應用於新創、工控與中小型研發團隊。</p>
+                        </div>
+                        <div class="p-3.5 rounded-xl bg-slate-950/70 border border-slate-800/90">
+                            <strong class="text-white font-mono text-base">Mentor PADS / LTspice</strong>
+                            <p class="mt-1 text-xs sm:text-sm text-slate-300">PADS 常見於消費性電子與網通廠；LTspice / PSpice 則用於早期電源與類比電路行為模擬。</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 3. 常用量測儀器 -->
+                <div class="cyber-card rounded-2xl p-6">
+                    <div class="flex items-center space-x-3 mb-4">
+                        <div class="w-10 h-10 rounded-xl bg-blue-500/15 border border-blue-400/40 flex items-center justify-center text-blue-400 font-mono font-bold">03</div>
+                        <div>
+                            <h3 class="text-lg font-bold text-white">實驗室常用量測儀器</h3>
+                            <p class="font-mono text-xs text-blue-400">Lab & Measurement Instruments</p>
+                        </div>
+                    </div>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-sm">
+                        <div class="p-3 rounded-xl bg-slate-950/70 border border-slate-800">
+                            <div class="font-bold text-blue-300">高頻寬示波器</div>
+                            <div class="font-mono text-[11px] text-slate-400 mb-1">Oscilloscope</div>
+                            <p class="text-xs text-slate-300">觀察電壓波形、電源時序（Power Sequence）、漣波與高速訊號眼圖。</p>
+                        </div>
+                        <div class="p-3 rounded-xl bg-slate-950/70 border border-slate-800">
+                            <div class="font-bold text-blue-300">邏輯分析儀</div>
+                            <div class="font-mono text-[11px] text-slate-400 mb-1">Logic Analyzer</div>
+                            <p class="text-xs text-slate-300">多通道擷取數位訊號並解碼 I2C、SPI、UART 封包，釐清軟硬體溝通問題。</p>
+                        </div>
+                        <div class="p-3 rounded-xl bg-slate-950/70 border border-slate-800">
+                            <div class="font-bold text-blue-300">頻譜與網路分析儀</div>
+                            <div class="font-mono text-[11px] text-slate-400 mb-1">Spectrum / VNA</div>
+                            <p class="text-xs text-slate-300">量測射頻頻譜能量、天線 S 參數匹配與高頻通道損耗。</p>
+                        </div>
+                        <div class="p-3 rounded-xl bg-slate-950/70 border border-slate-800">
+                            <div class="font-bold text-blue-300">電源供應器與電子負載</div>
+                            <div class="font-mono text-[11px] text-slate-400 mb-1">DC Supply & E-Load</div>
+                            <p class="text-xs text-slate-300">模擬各種輸入電壓條件與動態重載測試，驗證電源穩定度。</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 4. 軟實力與跨部門溝通 -->
+                <div class="cyber-card rounded-2xl p-6">
+                    <div class="flex items-center space-x-3 mb-4">
+                        <div class="w-10 h-10 rounded-xl bg-amber-500/15 border border-amber-400/40 flex items-center justify-center text-amber-400 font-mono font-bold">04</div>
+                        <div>
+                            <h3 class="text-lg font-bold text-white">軟實力與跨部門溝通</h3>
+                            <p class="font-mono text-xs text-amber-400">Cross-Functional Collaboration</p>
+                        </div>
+                    </div>
+                    <p class="text-sm text-slate-300 mb-4 leading-relaxed">
+                        硬體工程師是產品開發專案的核心樞紐，必須具備精準的問題拆解能力與跨團隊協作默契：
+                    </p>
+                    <div class="space-y-2.5 text-sm">
+                        <div class="flex items-start gap-3 p-3 rounded-xl bg-slate-950/70 border border-slate-800">
+                            <span class="font-mono text-xs font-bold text-amber-400 mt-0.5">[ME]</span>
+                            <div class="text-slate-300"><strong class="text-white">與機構工程師合作：</strong>確認板框尺寸（Board Outline）、連接器開孔位置、限高區與散熱模組空間。</div>
+                        </div>
+                        <div class="flex items-start gap-3 p-3 rounded-xl bg-slate-950/70 border border-slate-800">
+                            <span class="font-mono text-xs font-bold text-amber-400 mt-0.5">[FW]</span>
+                            <div class="text-slate-300"><strong class="text-white">與韌體工程師除錯：</strong>透過波形證據釐清異常是源自硬體線路設計，還是暫存器與驅動程式設定錯誤。</div>
+                        </div>
+                        <div class="flex items-start gap-3 p-3 rounded-xl bg-slate-950/70 border border-slate-800">
+                            <span class="font-mono text-xs font-bold text-amber-400 mt-0.5">[SCM]</span>
+                            <div class="text-slate-300"><strong class="text-white">與採購及工廠端協調：</strong>評估關鍵料件交期（Lead Time）、尋找替代料並協助產線導入測試治具。</div>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+
+            <!-- 底部頁面切換導航 -->
+            <div class="mt-10 pt-6 border-t border-slate-800/80 flex justify-between items-center">
+                <button onclick="navigateTo('roles')" class="text-sm text-slate-400 hover:text-cyan-300 transition-colors">← 上一章：02. 常見細分領域</button>
+                <button onclick="navigateTo('career')" class="px-5 py-2.5 rounded-xl bg-amber-500/20 border border-amber-400/40 text-amber-300 hover:bg-amber-500/30 transition-all text-sm font-medium">
+                    下一章：04. 產業現況與職涯發展 →
+                </button>
+            </div>
+        </section>
+
+
+        <!-- =====================================================================
+             VIEW 5: 04. 產業現況與職涯發展 (#career)
+             ===================================================================== -->
+        <section id="view-career" class="view-section max-w-6xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-12">
+            <!-- 麵包屑與返回鈕 -->
+            <div class="flex flex-wrap items-center justify-between gap-4 mb-8">
+                <button onclick="navigateTo('home')" class="inline-flex items-center space-x-2 px-4 py-2 rounded-xl bg-slate-900/90 border border-amber-500/40 text-amber-300 hover:bg-amber-500/20 transition-all text-sm font-medium">
+                    <span>← 返回心智圖首頁</span>
+                </button>
+                <span class="font-mono text-xs text-amber-400 bg-amber-950/60 px-3 py-1.5 rounded-lg border border-amber-500/30">MODULE 04 // INDUSTRY & CAREER ROADMAP</span>
+            </div>
+
+            <!-- 標題區 -->
+            <div class="mb-8">
+                <h2 class="text-2xl sm:text-3xl font-black text-white flex items-center gap-3">
+                    <span class="text-amber-400 font-mono">04.</span> 產業現況與職涯發展（台灣科技業視角）
+                </h2>
+                <p class="text-slate-300 mt-2 text-sm sm:text-base max-w-3xl leading-relaxed">
+                    台灣憑藉全球最完整的半導體與電子代工（ODM/EMS）供應鏈，讓硬體工程師成為科技業中需求穩定且具備高度國際競爭力的核心人才。
+                </p>
+            </div>
+
+            <!-- 產業現況與挑戰雙欄卡片 -->
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-8">
+                <!-- 產業聚落與薪資結構 -->
+                <div class="cyber-card rounded-2xl p-6 border-t-4 border-t-amber-400">
+                    <span class="font-mono text-xs text-amber-400 font-bold">ECOSYSTEM & COMPENSATION</span>
+                    <h3 class="text-xl font-bold text-white mt-1 mb-3">產業聚落與薪資結構</h3>
+                    <div class="space-y-3 text-sm text-slate-300 leading-relaxed">
+                        <p>
+                            <strong class="text-white">完整供應鏈聚落：</strong>台灣擁有世界級系統大廠（如廣達、緯創、鴻海、華碩、和碩、英業達）與一線 IC 設計公司（聯發科、瑞昱等），從伺服器、AI 運算卡到消費性電子皆是主力戰場。
+                        </p>
+                        <p>
+                            <strong class="text-white">學歷門檻與待遇：</strong>新鮮人通常要求電機、電子、通訊、自動控制等相關科系學士或碩士。起薪在各產業中具高度競爭力，大型系統廠或一線晶片廠的 AE/FAE 加上績效分紅後，年薪表現相當可觀。
+                        </p>
+                    </div>
+                </div>
+
+                <!-- 工作型態與真實挑戰 -->
+                <div class="cyber-card rounded-2xl p-6 border-t-4 border-t-cyan-400">
+                    <span class="font-mono text-xs text-cyan-400 font-bold">WORK REALITY & CHALLENGES</span>
+                    <h3 class="text-xl font-bold text-white mt-1 mb-3">工作型態與真實挑戰</h3>
+                    <div class="space-y-3 text-sm text-slate-300 leading-relaxed">
+                        <p>
+                            <strong class="text-white">試產期高強度節奏：</strong>產品進入 EVT / DVT 試產驗證階段時，為趕上客戶發表時程，常需在實驗室配合解 Bug。
+                        </p>
+                        <p>
+                            <strong class="text-white">海外工廠出差支援：</strong>隨著全球供應鏈轉移（如中國大陸、越南、泰國、墨西哥），資深工程師在量產導入（NPI）期偶爾需要短期出差進駐工廠解決產線問題。
+                        </p>
+                        <p>
+                            <strong class="text-white">缺料與成本優化（Cost Down）：</strong>面對晶片缺料或市場價格競爭，常需緊急尋找替代料（Second Source）並重新修改、驗證電路穩定度。
+                        </p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 未來職涯三大晉升路線圖 (Career Roadmap) -->
+            <div class="cyber-card rounded-2xl p-6 sm:p-8">
+                <div class="mb-6">
+                    <span class="font-mono text-xs text-amber-400 font-bold">CAREER PROGRESSION PATHWAYS</span>
+                    <h3 class="text-xl font-bold text-white mt-1">未來職涯發展三大路線</h3>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-5">
+                    <!-- 路線一：技術專家路線 -->
+                    <div class="p-5 rounded-2xl bg-slate-950/85 border border-cyan-500/30 flex flex-col">
+                        <div class="flex items-center justify-between mb-3">
+                            <span class="font-mono text-xs font-bold px-2.5 py-1 rounded bg-cyan-500/20 text-cyan-300">PATH A // 技術深耕</span>
+                        </div>
+                        <h4 class="text-lg font-bold text-white mb-4">技術專家路線</h4>
+                        
+                        <div class="space-y-2 flex-grow">
+                            <div class="p-2.5 rounded-lg bg-slate-900 border border-slate-800 text-xs text-slate-300 text-center">資深硬體工程師 (Senior HW)</div>
+                            <div class="text-center text-cyan-400 font-mono text-xs">↓</div>
+                            <div class="p-2.5 rounded-lg bg-slate-900 border border-cyan-500/30 text-xs text-cyan-200 text-center font-medium">主任工程師 (Principal Engineer)</div>
+                            <div class="text-center text-cyan-400 font-mono text-xs">↓</div>
+                            <div class="p-3 rounded-lg bg-cyan-500/15 border border-cyan-400 text-sm text-cyan-300 text-center font-bold">硬體架構師 (HW Architect)</div>
+                        </div>
+                        <p class="text-xs text-slate-400 mt-4 leading-relaxed">專注於前瞻產品系統架構定義、解決最棘手的高速與高功率技術難題。</p>
+                    </div>
+
+                    <!-- 路線二：管理路線 -->
+                    <div class="p-5 rounded-2xl bg-slate-950/85 border border-blue-500/30 flex flex-col">
+                        <div class="flex items-center justify-between mb-3">
+                            <span class="font-mono text-xs font-bold px-2.5 py-1 rounded bg-blue-500/20 text-blue-300">PATH B // 團隊領導</span>
+                        </div>
+                        <h4 class="text-lg font-bold text-white mb-4">研發管理路線</h4>
+                        
+                        <div class="space-y-2 flex-grow">
+                            <div class="p-2.5 rounded-lg bg-slate-900 border border-slate-800 text-xs text-slate-300 text-center">專案技術負責人 (Tech Lead)</div>
+                            <div class="text-center text-blue-400 font-mono text-xs">↓</div>
+                            <div class="p-2.5 rounded-lg bg-slate-900 border border-blue-500/30 text-xs text-blue-200 text-center font-medium">硬體研發主管 (HW Manager)</div>
+                            <div class="text-center text-blue-400 font-mono text-xs">↓</div>
+                            <div class="p-3 rounded-lg bg-blue-500/15 border border-blue-400 text-sm text-blue-300 text-center font-bold">研發處長 / 技術副總 (VP)</div>
+                        </div>
+                        <p class="text-xs text-slate-400 mt-4 leading-relaxed">負責部門人力資源調度、技術標準建立、跨部門資源協調與團隊績效培養。</p>
+                    </div>
+
+                    <!-- 路線三：跨界轉型 -->
+                    <div class="p-5 rounded-2xl bg-slate-950/85 border border-amber-500/30 flex flex-col">
+                        <div class="flex items-center justify-between mb-3">
+                            <span class="font-mono text-xs font-bold px-2.5 py-1 rounded bg-amber-500/20 text-amber-300">PATH C // 橫向拓展</span>
+                        </div>
+                        <h4 class="text-lg font-bold text-white mb-4">跨界轉型路線</h4>
+                        
+                        <div class="space-y-2.5 flex-grow">
+                            <div class="p-3 rounded-lg bg-slate-900 border border-amber-500/30 text-xs text-slate-200">
+                                <strong class="text-amber-300 block mb-0.5">產品 / 專案經理 (PM / TPM)</strong>
+                                憑藉硬體技術背景，更能精準評估開發風險與客戶需求。
+                            </div>
+                            <div class="p-3 rounded-lg bg-slate-900 border border-amber-500/30 text-xs text-slate-200">
+                                <strong class="text-amber-300 block mb-0.5">半導體原廠 FAE / 技術行銷</strong>
+                                轉往外商或一線 IC 原廠，擔任晶片推廣與客戶解決方案專家。
+                            </div>
+                        </div>
+                        <p class="text-xs text-slate-400 mt-4 leading-relaxed">結合技術底蘊與商業溝通能力，拓展更寬廣的職涯舞台。</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 底部頁面切換導航 -->
+            <div class="mt-10 pt-6 border-t border-slate-800/80 flex justify-between items-center">
+                <button onclick="navigateTo('skills')" class="text-sm text-slate-400 hover:text-cyan-300 transition-colors">← 上一章：03. 必備核心能力與工具</button>
+                <button onclick="navigateTo('home')" class="px-5 py-2.5 rounded-xl bg-cyan-500/20 border border-cyan-400/50 text-cyan-300 hover:bg-cyan-500/30 transition-all text-sm font-medium">
+                    返回心智圖首頁 ⌂
+                </button>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- 頁尾 (Footer) -->
+    <footer class="border-t border-slate-800/80 bg-[#050810] py-5 px-4 text-center text-xs text-slate-500 font-mono">
+        <p>HARDWARE ENGINEERING INTERACTIVE GUIDE // PCB CIRCUIT ARCHITECTURE UI</p>
+    </footer>
+
+    <!-- 互動邏輯腳本 -->
+    <script>
+        // 產品開發生命週期 (EVT -> DVT -> PVT -> MP) 詳細資料
+        const lifecycleData = {
+            'EVT': {
+                code: 'EVT - Engineering Verification Test',
+                desc: '第一版實體樣機試作。硬體工程師重點在於「功能實現與除錯（Bring-up）」，確認主晶片能否正常開機、各介面基本通訊是否正常，常伴隨大量飛線修改。'
+            },
+            'DVT': {
+                code: 'DVT - Design Verification Test',
+                desc: '第二版修訂硬體。修正 EVT 發現的線路問題，進入嚴格的訊號完整性（SI/PI）、高低温環境可靠度、散熱與各國安規（EMI/EMC）正式測試。'
+            },
+            'PVT': {
+                code: 'PVT - Production Verification Test',
+                desc: '小批量試產驗證。硬體設計已凍結（Design Freeze），重點轉向驗證工廠產線組裝流程、測試治具穩定度與生產良率，為大規模量產做最後把關。'
+            },
+            'MP': {
+                code: 'MP - Mass Production',
+                desc: '正式大規模量產出貨。硬體工程師轉為後線支援角色，處理產線突發良率異常、供應鏈缺料替代料（Second Source）驗證與成本優化。'
+            }
+        };
+
+        /**
+         * 切換產品生命週期階段說明
+         * @param {string} stage - 'EVT' | 'DVT' | 'PVT' | 'MP'
+         */
+        function selectLifecycle(stage) {
+            const buttons = document.querySelectorAll('.stage-btn');
+            buttons.forEach(btn => {
+                const isSelected = btn.getAttribute('data-stage') === stage;
+                const titleEl = btn.querySelector('div:first-child');
+                const subEl = btn.querySelector('div:last-child');
+                
+                if (isSelected) {
+                    btn.className = 'stage-btn p-3 rounded-xl border border-cyan-400 bg-cyan-500/20 text-left transition-all shadow-[0_0_15px_rgba(0,240,255,0.2)]';
+                    titleEl.className = 'font-mono text-base font-bold text-cyan-300';
+                    subEl.className = 'text-xs text-slate-200 mt-0.5';
+                } else {
+                    btn.className = 'stage-btn p-3 rounded-xl border border-slate-700 bg-slate-900/60 hover:border-cyan-500/40 text-left transition-all';
+                    titleEl.className = 'font-mono text-base font-bold text-slate-300';
+                    subEl.className = 'text-xs text-slate-400 mt-0.5';
+                }
+            });
+
+            const detailBox = document.getElementById('lifecycle-detail');
+            const info = lifecycleData[stage];
+            if (detailBox && info) {
+                detailBox.innerHTML = `<span class="font-mono font-bold text-cyan-400 mr-2">[${info.code}]</span>${info.desc}`;
+            }
+        }
+
+        /**
+         * 單頁應用程式視圖路由切換
+         * @param {string} viewName - 'home' | 'workflow' | 'roles' | 'skills' | 'career'
+         */
+        function navigateTo(viewName) {
+            const validViews = ['home', 'workflow', 'roles', 'skills', 'career'];
+            const target = validViews.includes(viewName) ? viewName : 'home';
+
+            // 隱藏所有頁面並顯示目標頁面
+            document.querySelectorAll('.view-section').forEach(section => {
+                section.classList.remove('active');
+            });
+            const activeSection = document.getElementById(`view-${target}`);
+            if (activeSection) {
+                activeSection.classList.add('active');
+            }
+
+            // 更新頂部導覽列 Active 樣式
+            document.querySelectorAll('.nav-pill').forEach(pill => {
+                if (pill.getAttribute('data-nav') === target) {
+                    pill.classList.add('bg-cyan-500/20', 'text-cyan-300', 'border', 'border-cyan-400/40');
+                    pill.classList.remove('text-slate-300');
+                } else {
+                    pill.classList.remove('bg-cyan-500/20', 'text-cyan-300', 'border', 'border-cyan-400/40');
+                    pill.classList.add('text-slate-300');
+                }
+            });
+
+            // 控制手機版右上角「心智圖」返回按鈕顯示狀態
+            const mobileBackBtn = document.getElementById('mobile-back-btn');
+            if (mobileBackBtn) {
+                if (target === 'home') {
+                    mobileBackBtn.classList.add('hidden');
+                    mobileBackBtn.classList.remove('inline-flex');
+                } else {
+                    mobileBackBtn.classList.remove('hidden');
+                    mobileBackBtn.classList.add('inline-flex');
+                }
+            }
+
+            // 同步更新 URL Hash 並捲動至頂部
+            if (window.location.hash !== `#${target}`) {
+                history.pushState(null, '', `#${target}`);
+            }
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        // 監聽瀏覽器上一頁/下一頁 Hash 變化與初始載入
+        window.addEventListener('hashchange', () => {
+            const hash = window.location.hash.replace('#', '');
+            navigateTo(hash || 'home');
+        });
+
+        window.addEventListener('DOMContentLoaded', () => {
+            const initialHash = window.location.hash.replace('#', '');
+            navigateTo(initialHash || 'home');
+        });
+    </script>
+</body>
+</html>
